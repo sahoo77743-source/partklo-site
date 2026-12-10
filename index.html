@@ -104,6 +104,8 @@ footer{background:#071A33;color:#B9C9DD;padding:26px 0;font-size:15px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px}
 footer a{color:#fff;text-decoration:none;direction:ltr;unicode-bidi:isolate;display:inline-block}
 footer a:hover{color:var(--amber)}
+footer a.txt{direction:inherit;unicode-bidi:normal}
+footer a[aria-current="page"]{text-decoration:underline}
 footer .links{display:flex;flex-wrap:wrap;gap:6px 20px}
 .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
 @media (max-width:980px){.g4,.steps{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}.clist{grid-template-columns:1fr}}
@@ -219,7 +221,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 20px}
 <footer>
  <div class="wrap">
   <span data-i18n="copy">© 2026 Partklo. All rights reserved.</span>
-  <span class="links"><a href="https://wa.me/971528352776" rel="noopener">+971 52 835 2776</a><a href="mailto:partners@partklo.parts">partners@partklo.parts</a></span>
+  <span class="links"><a class="txt" href="/privacy.html" data-i18n="ft_privacy">Privacy Policy</a><a class="txt" href="/terms.html" data-i18n="ft_terms">Terms of Use</a><a href="https://wa.me/971528352776" rel="noopener">+971 52 835 2776</a><a href="mailto:partners@partklo.parts">partners@partklo.parts</a></span>
  </div>
 </footer>
 
@@ -253,7 +255,8 @@ t2_t:"مركز جبل علي اللوجستي",t2_d:"تمرّ شحنات الت�
 t3_t:"موردون موثّقون",t3_d:"يتم التحقق من الموردين قبل أن يتمكنوا من البيع عبر المنصة.",
 c_h:"لنتعاون معاً",c_s:"عرّفنا بنشاطك التجاري وسنتواصل معك.",
 c_mail:"البريد الإلكتروني",c_web:"الموقع الإلكتروني",
-copy:"© 2026 بارتكلو. جميع الحقوق محفوظة."}
+copy:"© 2026 بارتكلو. جميع الحقوق محفوظة.",
+ft_privacy:"سياسة الخصوصية",ft_terms:"شروط الاستخدام"}
 };
 var els=document.querySelectorAll('[data-i18n]'),en={};
 els.forEach(function(e){en[e.getAttribute('data-i18n')]=e.textContent;});
