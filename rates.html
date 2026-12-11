@@ -54,6 +54,9 @@ main{padding:28px 0 56px}
 .panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}
 .mapcol{position:sticky;top:84px}
 .refsec{margin-top:22px}
+.ast{font-size:.8em;line-height:0;vertical-align:super;margin-inline-start:1px}
+#map .leaflet-tooltip{white-space:normal;max-width:min(280px,calc(100vw - 72px))}
+#map .leaflet-popup-content{max-width:min(260px,calc(100vw - 120px));overflow-wrap:anywhere}
 .refsec h3{font-size:17px;color:var(--navy);margin:18px 0 8px}
 .tblw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
 .tbl{border-collapse:collapse;width:100%;min-width:640px;font-size:15px;background:#fff}
@@ -227,7 +230,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 20px}
      <p class="hint" id="s1hint" data-i18n="s1_hint_dom">Tick every emirate or area in the UAE you deliver to. You can also click a region on the map.</p>
      <div class="field" id="country-field" style="margin-bottom:12px">
       <label for="country"><span id="country-label" data-i18n="country_dom">Country</span></label>
-      <select id="country" name="map_country"></select>
+      <input type="text" id="country" name="map_country" maxlength="300" dir="auto" data-i18n-ph="dest_ph" placeholder="e.g. UAE, GCC, worldwide">
      </div>
      <div class="chips" id="chips" role="group" aria-labelledby="s1hint"></div>
      <div class="addline">
@@ -281,9 +284,6 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 20px}
   <aside class="mapcol panel" aria-labelledby="map-title">
    <h2 id="map-title" data-i18n="map_h">Coverage and price map</h2>
    <p class="hint" id="map-hint" data-i18n="map_hint">Coloured by your prices. Hover over or tap a region to see its price and delivery time. Click or tap it to mark it as covered.</p>
-   <div class="maptools" id="map-country-tools" hidden>
-    <div class="field"><label for="map-country" data-i18n="map_country">Destination country on the map</label><select id="map-country"></select></div>
-   </div>
    <div class="maptools" id="map-src-wrap">
     <div class="field"><label for="map-src" data-i18n="map_src">Map shows</label><select id="map-src"></select></div>
    </div>
@@ -317,10 +317,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 20px}
 (function(){
 'use strict';
 /* ---------- config ---------- */
-var COUNTRIES=[["AD","AND","Andorra"],["AE","ARE","United Arab Emirates"],["AF","AFG","Afghanistan"],["AG","ATG","Antigua & Barbuda"],["AI","AIA","Anguilla"],["AL","ALB","Albania"],["AM","ARM","Armenia"],["AO","AGO","Angola"],["AR","ARG","Argentina"],["AT","AUT","Austria"],["AU","AUS","Australia"],["AW","ABW","Aruba"],["AZ","AZE","Azerbaijan"],["BA","BIH","Bosnia & Herzegovina"],["BB","BRB","Barbados"],["BD","BGD","Bangladesh"],["BE","BEL","Belgium"],["BF","BFA","Burkina Faso"],["BG","BGR","Bulgaria"],["BH","BHR","Bahrain"],["BI","BDI","Burundi"],["BJ","BEN","Benin"],["BN","BRN","Brunei"],["BO","BOL","Bolivia"],["BR","BRA","Brazil"],["BS","BHS","Bahamas"],["BT","BTN","Bhutan"],["BW","BWA","Botswana"],["BY","BLR","Belarus"],["BZ","BLZ","Belize"],["CA","CAN","Canada"],["CD","COD","Congo - Kinshasa"],["CF","CAF","Central African Republic"],["CG","COG","Congo - Brazzaville"],["CH","CHE","Switzerland"],["CI","CIV","C\u00f4te d\u2019Ivoire"],["CL","CHL","Chile"],["CM","CMR","Cameroon"],["CN","CHN","China"],["CO","COL","Colombia"],["CR","CRI","Costa Rica"],["CU","CUB","Cuba"],["CV","CPV","Cape Verde"],["CY","CYP","Cyprus"],["CZ","CZE","Czechia"],["DE","DEU","Germany"],["DJ","DJI","Djibouti"],["DK","DNK","Denmark"],["DM","DMA","Dominica"],["DO","DOM","Dominican Republic"],["DZ","DZA","Algeria"],["EC","ECU","Ecuador"],["EE","EST","Estonia"],["EG","EGY","Egypt"],["ER","ERI","Eritrea"],["ES","ESP","Spain"],["ET","ETH","Ethiopia"],["FI","FIN","Finland"],["FJ","FJI","Fiji"],["FM","FSM","Micronesia"],["GA","GAB","Gabon"],["GB","GBR","United Kingdom"],["GD","GRD","Grenada"],["GE","GEO","Georgia"],["GH","GHA","Ghana"],["GM","GMB","Gambia"],["GN","GIN","Guinea"],["GQ","GNQ","Equatorial Guinea"],["GR","GRC","Greece"],["GT","GTM","Guatemala"],["GW","GNB","Guinea-Bissau"],["GY","GUY","Guyana"],["HN","HND","Honduras"],["HR","HRV","Croatia"],["HT","HTI","Haiti"],["HU","HUN","Hungary"],["ID","IDN","Indonesia"],["IE","IRL","Ireland"],["IL","ISR","Israel"],["IN","IND","India"],["IQ","IRQ","Iraq"],["IR","IRN","Iran"],["IS","ISL","Iceland"],["IT","ITA","Italy"],["JM","JAM","Jamaica"],["JO","JOR","Jordan"],["JP","JPN","Japan"],["KE","KEN","Kenya"],["KG","KGZ","Kyrgyzstan"],["KH","KHM","Cambodia"],["KI","KIR","Kiribati"],["KM","COM","Comoros"],["KN","KNA","St. Kitts & Nevis"],["KP","PRK","North Korea"],["KR","KOR","South Korea"],["KW","KWT","Kuwait"],["KZ","KAZ","Kazakhstan"],["LA","LAO","Laos"],["LB","LBN","Lebanon"],["LC","LCA","St. Lucia"],["LI","LIE","Liechtenstein"],["LK","LKA","Sri Lanka"],["LR","LBR","Liberia"],["LS","LSO","Lesotho"],["LT","LTU","Lithuania"],["LU","LUX","Luxembourg"],["LV","LVA","Latvia"],["LY","LBY","Libya"],["MA","MAR","Morocco"],["MC","MCO","Monaco"],["MD","MDA","Moldova"],["ME","MNE","Montenegro"],["MG","MDG","Madagascar"],["MH","MHL","Marshall Islands"],["MK","MKD","North Macedonia"],["ML","MLI","Mali"],["MM","MMR","Myanmar (Burma)"],["MN","MNG","Mongolia"],["MR","MRT","Mauritania"],["MT","MLT","Malta"],["MU","MUS","Mauritius"],["MV","MDV","Maldives"],["MW","MWI","Malawi"],["MX","MEX","Mexico"],["MY","MYS","Malaysia"],["MZ","MOZ","Mozambique"],["NA","NAM","Namibia"],["NE","NER","Niger"],["NG","NGA","Nigeria"],["NI","NIC","Nicaragua"],["NL","NLD","Netherlands"],["NO","NOR","Norway"],["NP","NPL","Nepal"],["NR","NRU","Nauru"],["NZ","NZL","New Zealand"],["OM","OMN","Oman"],["PA","PAN","Panama"],["PE","PER","Peru"],["PG","PNG","Papua New Guinea"],["PH","PHL","Philippines"],["PK","PAK","Pakistan"],["PL","POL","Poland"],["PT","PRT","Portugal"],["PW","PLW","Palau"],["PY","PRY","Paraguay"],["QA","QAT","Qatar"],["RO","ROU","Romania"],["RS","SRB","Serbia"],["RU","RUS","Russia"],["RW","RWA","Rwanda"],["SA","SAU","Saudi Arabia"],["SB","SLB","Solomon Islands"],["SC","SYC","Seychelles"],["SD","SDN","Sudan"],["SE","SWE","Sweden"],["SG","SGP","Singapore"],["SI","SVN","Slovenia"],["SK","SVK","Slovakia"],["SL","SLE","Sierra Leone"],["SM","SMR","San Marino"],["SN","SEN","Senegal"],["SO","SOM","Somalia"],["SR","SUR","Suriname"],["SS","SSD","South Sudan"],["ST","STP","S\u00e3o Tom\u00e9 & Pr\u00edncipe"],["SV","SLV","El Salvador"],["SY","SYR","Syria"],["SZ","SWZ","Eswatini"],["TD","TCD","Chad"],["TG","TGO","Togo"],["TH","THA","Thailand"],["TJ","TJK","Tajikistan"],["TL","TLS","Timor-Leste"],["TM","TKM","Turkmenistan"],["TN","TUN","Tunisia"],["TO","TON","Tonga"],["TR","TUR","T\u00fcrkiye"],["TT","TTO","Trinidad & Tobago"],["TV","TUV","Tuvalu"],["TW","TWN","Taiwan"],["TZ","TZA","Tanzania"],["UA","UKR","Ukraine"],["UG","UGA","Uganda"],["US","USA","United States"],["UY","URY","Uruguay"],["UZ","UZB","Uzbekistan"],["VA","VAT","Vatican City"],["VC","VCT","St. Vincent & Grenadines"],["VE","VEN","Venezuela"],["VN","VNM","Vietnam"],["VU","VUT","Vanuatu"],["WS","WSM","Samoa"],["YE","YEM","Yemen"],["ZA","ZAF","South Africa"],["ZM","ZMB","Zambia"],["ZW","ZWE","Zimbabwe"],["PS","PSE","Palestinian Territories"],["HK","HKG","Hong Kong SAR China"],["MO","MAC","Macao SAR China"]]; /* [iso2, iso3, english name] */
 var TO='partners@partklo.parts';
-var GB_META='https://www.geoboundaries.org/api/current/gbOpen/{ISO3}/ADM1/';
-var GB_RAW='https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/main/releaseData/gbOpen/{ISO3}/ADM1/geoBoundaries-{ISO3}-ADM1_simplified.geojson';
 var AE_NAMES_AR={'AE-AZ':'أبوظبي','AE-DU':'دبي','AE-SH':'الشارقة','AE-AJ':'عجمان','AE-UQ':'أم القيوين','AE-RK':'رأس الخيمة','AE-FU':'الفجيرة'};
 var AE_ORDER=['AE-AZ','AE-DU','AE-SH','AE-AJ','AE-UQ','AE-RK','AE-FU'];
 
@@ -334,7 +331,7 @@ en:{
  ref_local_h:'Domestic courier inside the UAE (AED per parcel)',ref_intl_h:'International express, 5 kg parcel (AED)',
  th_carrier:'Carrier',th_service:'Service',th_1kg:'Up to 1 kg',th_5kg:'Up to 5 kg',th_20kg:'20 kg',th_gcc:'GCC zone',th_eur:'Europe zone',th_asia:'Asia zone',th_basis:'Basis and source',
  qor:'Quote on request',na10:'Not offered (10 kg limit)',other_c:'Other carriers',other_svc:'Not published',src:'Source',
- ref_foot:'* Calculated from the carrier’s published per-kg rule, not a quoted figure. “Quote on request” means we found no public price. Sea freight (LCL / FCL): Quote on request.',
+ ref_foot:'<sup class="ast">*</sup> Calculated from the carrier’s published per-kg rule, not a quoted figure. “Quote on request” means we found no public price. Sea freight (LCL / FCL): Quote on request.',
  map_src:'Map shows',map_src_ans:'My answers (default)',map_src_ref:'Reference rates: {c} (1 kg parcel)',
  map_hint_ref:'Published reference prices for a 1 kg parcel, as of 10 December 2026. Hover over or tap an emirate to see the carrier’s price. This view does not change your answers.',
  lg_ref:'Published price for a 1 kg parcel',basis_ref:'Reference prices from the carriers’ public price lists (10 Dec 2026). Not a quote.',
@@ -347,8 +344,8 @@ en:{
  form_title:'Carrier rates form',s0:'Your company',company:'Company name',contact:'Contact name',email:'Email',phone:'Phone / WhatsApp',service:'Service type',
  svc_dom:'Domestic courier (inside the UAE)',svc_int:'International freight',
  s1:'Areas you cover',s1_hint_dom:'Tick every emirate or area in the UAE you deliver to. You can also click a region on the map.',
- s1_hint_int:'Choose a destination country, then tick the regions you deliver to. You can also click a region on the map.',
- country_dom:'Country',country_int:'Destination country',add_area:'Add area',custom_ph:'Add another area (e.g. a city, district or free zone)',remove:'Remove',
+ s1_hint_int:'Write the destination countries or regions you serve, and tick the UAE emirates or areas where you collect. You can also click a region on the map.',
+ country_dom:'Destination countries / regions you serve',country_int:'Destination countries / regions you serve',dest_ph:'e.g. Gulf countries, Europe, worldwide',add_area:'Add area',custom_ph:'Add another area (e.g. a city, district or free zone)',remove:'Remove',
  s2:'Delivery price and time for each area',s2_hint:'One row per area. Enter the price, currency, unit and weight bracket (question 2), and the expected delivery time in days (question 3). The map updates as you type.',
  rows_empty:'Select the areas you cover above, and a row will appear here for each one.',add_row:'+ Add another row',
  area:'Area',price:'Price',currency:'Currency',unit:'Unit',weight:'Weight bracket',days:'Delivery time (days)',days_ph:'e.g. 2',weight_ph:'e.g. up to 5 kg',choose:'Choose…',
@@ -377,7 +374,7 @@ ar:{
  ref_local_h:'التوصيل المحلي داخل الإمارات (بالدرهم للطرد)',ref_intl_h:'الشحن السريع الدولي، طرد 5 كجم (بالدرهم)',
  th_carrier:'الشركة',th_service:'الخدمة',th_1kg:'حتى 1 كجم',th_5kg:'حتى 5 كجم',th_20kg:'20 كجم',th_gcc:'منطقة الخليج',th_eur:'منطقة أوروبا',th_asia:'منطقة آسيا',th_basis:'الأساس والمصدر',
  qor:'السعر عند الطلب',na10:'غير متاح (حد 10 كجم)',other_c:'شركات أخرى',other_svc:'غير منشور',src:'المصدر',
- ref_foot:'* محسوب من قاعدة السعر لكل كيلوغرام التي تنشرها الشركة، وليس رقماً مسعَّراً منها. «السعر عند الطلب» تعني أننا لم نجد سعراً عاماً. الشحن البحري (LCL / FCL): السعر عند الطلب.',
+ ref_foot:'<sup class="ast">*</sup> محسوب من قاعدة السعر لكل كيلوغرام التي تنشرها الشركة، وليس رقماً مسعَّراً منها. «السعر عند الطلب» تعني أننا لم نجد سعراً عاماً. الشحن البحري (LCL / FCL): السعر عند الطلب.',
  map_src:'تعرض الخريطة',map_src_ans:'إجاباتي (الافتراضي)',map_src_ref:'أسعار مرجعية: {c} (طرد 1 كجم)',
  map_hint_ref:'أسعار مرجعية منشورة لطرد 1 كجم، حتى 10 ديسمبر 2026. مرّر المؤشر أو انقر على إمارة لعرض سعر الشركة. هذا العرض لا يغيّر إجاباتك.',
  lg_ref:'السعر المنشور لطرد 1 كجم',basis_ref:'أسعار مرجعية من قوائم الأسعار العامة لدى الشركات (10 ديسمبر 2026). ليست عرض سعر.',
@@ -390,8 +387,8 @@ ar:{
  form_title:'نموذج أسعار الشحن',s0:'بيانات شركتك',company:'اسم الشركة',contact:'اسم مسؤول التواصل',email:'البريد الإلكتروني',phone:'الهاتف / واتساب',service:'نوع الخدمة',
  svc_dom:'توصيل محلي (داخل الإمارات)',svc_int:'شحن دولي',
  s1:'المناطق التي تغطيها',s1_hint_dom:'حدّد كل إمارة أو منطقة داخل الإمارات توصل إليها. يمكنك أيضاً النقر على المنطقة في الخريطة.',
- s1_hint_int:'اختر دولة الوجهة، ثم حدّد المناطق التي توصل إليها. يمكنك أيضاً النقر على المنطقة في الخريطة.',
- country_dom:'الدولة',country_int:'دولة الوجهة',add_area:'إضافة منطقة',custom_ph:'أضف منطقة أخرى (مثل مدينة أو حي أو منطقة حرة)',remove:'حذف',
+ s1_hint_int:'اكتب الدول أو المناطق التي تخدمونها، وحدّد الإمارات أو المناطق داخل الإمارات التي تستلمون منها. يمكنك أيضاً النقر على المنطقة في الخريطة.',
+ country_dom:'الدول أو المناطق التي تخدمونها',country_int:'الدول أو المناطق التي تخدمونها',dest_ph:'مثال: دول الخليج، أوروبا، حول العالم',add_area:'إضافة منطقة',custom_ph:'أضف منطقة أخرى (مثل مدينة أو حي أو منطقة حرة)',remove:'حذف',
  s2:'سعر التوصيل ومدته لكل منطقة',s2_hint:'صف واحد لكل منطقة. أدخل السعر والعملة ووحدة التسعير وشريحة الوزن (السؤال 2)، ومدة التوصيل المتوقعة بالأيام (السؤال 3). تتحدّث الخريطة أثناء الكتابة.',
  rows_empty:'حدّد المناطق التي تغطيها أعلاه، وسيظهر هنا صف لكل منطقة.',add_row:'+ إضافة صف آخر',
  area:'المنطقة',price:'السعر',currency:'العملة',unit:'وحدة التسعير',weight:'شريحة الوزن',days:'مدة التوصيل (بالأيام)',days_ph:'مثال: 1–2',weight_ph:'مثال: حتى 5 كغ',choose:'اختر…',
@@ -444,7 +441,7 @@ function refById(id){for(var i=0;i<REF.local.length;i++){if(REF.local[i].id===id
 function refCell(c){
  if(c==='qor') return '<td class="q">'+esc(t('qor'))+'</td>';
  if(c==='na10') return '<td class="q">'+esc(t('na10'))+'</td>';
- if(c&&typeof c==='object') return '<td class="n"><span dir="ltr">AED '+fmt(c.v)+(c.d?' *':'')+'</span></td>';
+ if(c&&typeof c==='object') return '<td class="n"><span dir="ltr">AED '+fmt(c.v)+(c.d?'<sup class="ast">*</sup>':'')+'</span></td>';
  return '<td class="n"><span dir="ltr">AED '+fmt(c)+'</span></td>';
 }
 function refRow(r,n){
@@ -484,17 +481,6 @@ var rowSeq=0, customSeq=0;
 var $=function(s,r){return (r||document).querySelector(s);};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
 var form=$('#rates');
-
-/* ---------- country selects ---------- */
-function fillCountrySelect(sel){
- var cur=sel.value;
- sel.innerHTML='';
- var list=COUNTRIES.map(function(c){return {iso2:c[0],iso3:c[1],name:dn(c[0])||c[2]};});
- list.sort(function(a,b){return a.name.localeCompare(b.name,lang);});
- list.forEach(function(c){var o=document.createElement('option');o.value=c.iso2;o.textContent=c.name;sel.appendChild(o);});
- sel.value=cur||state.country;
-}
-function iso3(iso2){for(var i=0;i<COUNTRIES.length;i++){if(COUNTRIES[i][0]===iso2)return COUNTRIES[i][1];}return null;}
 
 /* ---------- regions ---------- */
 function regionLabel(r){ if(state.country==='AE'&&lang==='ar'&&AE_NAMES_AR[r.iso]) return AE_NAMES_AR[r.iso]; return r.name; }
@@ -716,31 +702,14 @@ function centroid(ring){
  if(Math.abs(a)<1e-12){return [ring[0][1],ring[0][0]];}
  a*=3; return [cy/a,cx/a];
 }
-function loadCountry(iso2){
- state.country=iso2; var tok=++loadToken;
- if(iso2!=='AE') state.ref='';
- $('#map-src-wrap').hidden=(iso2!=='AE'); if($('#map-src').options.length) setMapSrcQuiet();
- $('#country').value=iso2; $('#map-country').value=iso2;
- var st=$('#map-status');
- if(iso2==='AE'){
-  st.textContent='';
-  var geo=JSON.parse($('#ae-geo').textContent);
-  setRegionsFromGeo(geo); setAttrib(true); return;
- }
- st.textContent=t('map_loading');
- var i3=iso3(iso2);
- state.regions=[]; state.custom=[]; state.rows=[]; renderChips(); renderRows();
- if(geoLayer){map.removeLayer(geoLayer); geoLayer=null;}
- if(!i3){st.textContent=t('map_none');return;}
- var url=GB_RAW.replace(/\{ISO3\}/g,i3);
- fetch(url).then(function(r){if(!r.ok) throw new Error('HTTP '+r.status); return r.json();})
-  .then(function(geo){ if(tok!==loadToken) return;
-    if(!geo.features||!geo.features.length){st.textContent=t('map_none');return;}
-    st.textContent=''; setRegionsFromGeo(geo); setAttrib(false);
-    fetch(GB_META.replace('{ISO3}',i3)).then(function(r){return r.ok?r.json():null;}).then(function(m){ if(m&&tok===loadToken){state.license=m.boundaryLicense||''; setAttrib(false);} }).catch(function(){});
-  })
-  .catch(function(){ if(tok!==loadToken) return; st.textContent=t('map_fail'); state.geo=null; updateMap(); });
+function loadCountry(){
+ state.country='AE';
+ $('#map-src-wrap').hidden=false;
+ $('#map-status').textContent='';
+ var geo=JSON.parse($('#ae-geo').textContent);
+ setRegionsFromGeo(geo); setAttrib(true);
 }
+
 function setAttrib(isAE){
  var a=isAE?t('attrib_ae'):t('attrib_other');
  if(!isAE&&state.license) a+=' ('+esc(state.license)+')';
@@ -794,7 +763,7 @@ function fmt(n){return (Math.round(n*100)/100).toLocaleString('en-US');}
 function unitLabel(u){return u==='parcel'?t('u_parcel'):u==='kg'?t('u_kg'):u==='shipment'?t('u_shipment'):'';}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function popupHtml(r){
- if(state.ref){var rf=refById(state.ref); return '<div class="pk-pop"'+(lang==='ar'?' dir="rtl"':'')+'><b>'+esc(regionLabel(r))+'</b><br>'+esc(rf.name)+' – '+esc(rf.svc[lang])+'<br>'+esc(t('pop_ref_1'))+': <span dir="ltr">AED '+fmt(rf.c[0])+'</span><br>'+esc(t('pop_ref_5'))+': <span dir="ltr">AED '+fmt(typeof rf.c[1]==='object'?rf.c[1].v:rf.c[1])+(typeof rf.c[1]==='object'?' *':'')+'</span><br><small>10 Dec 2026</small></div>';}
+ if(state.ref){var rf=refById(state.ref); return '<div class="pk-pop"'+(lang==='ar'?' dir="rtl"':'')+'><b>'+esc(regionLabel(r))+'</b><br>'+esc(rf.name)+' – '+esc(rf.svc[lang])+'<br>'+esc(t('pop_ref_1'))+': <span dir="ltr">AED '+fmt(rf.c[0])+'</span><br>'+esc(t('pop_ref_5'))+': <span dir="ltr">AED '+fmt(typeof rf.c[1]==='object'?rf.c[1].v:rf.c[1])+(typeof rf.c[1]==='object'?'<sup class="ast">*</sup>':'')+'</span><br><small>10 Dec 2026</small></div>';}
  var d=regionData(r);
  var h='<div class="pk-pop"'+(lang==='ar'?' dir="rtl"':'')+'><b>'+esc(regionLabel(r))+'</b><br>';
  if(!d.covered){ h+=esc(t('pop_not'))+'<br><small>'+esc(t('pop_click'))+'</small>'; }
@@ -855,14 +824,13 @@ function applyLang(l){
  document.documentElement.lang=lang; document.documentElement.dir=ar?'rtl':'ltr';
  $$('[data-i18n]').forEach(function(e){var k=e.getAttribute('data-i18n'); if(t(k)!=null) e.textContent=t(k);});
  $$('[data-i18n-ph]').forEach(function(e){e.placeholder=t(e.getAttribute('data-i18n-ph'));});
- $('.privacy').innerHTML=t('privacy_html');
+ $('.privacy').innerHTML=t('privacy_html'); $('#ref-foot').innerHTML=t('ref_foot');
  var rp=$('#result p'); if(rp) rp.innerHTML=t('res_p_html');
  document.title=t('title');
  $('#b-en').setAttribute('aria-pressed',ar?'false':'true');
  $('#b-ar').setAttribute('aria-pressed',ar?'true':'false');
  $('#submit').textContent=form.dataset.delivery==='endpoint'?t('submit_endpoint'):t('submit_mailto');
- fillCountrySelect($('#country')); fillCountrySelect($('#map-country'));
- fillMapSrc(); renderRef(); $('#map-hint').textContent=state.ref?t('map_hint_ref'):t('map_hint');
+  fillMapSrc(); renderRef(); $('#map-hint').textContent=state.ref?t('map_hint_ref'):t('map_hint');
  updateServiceTexts();
  renderChips(); renderRows();
  if(map&&state.layerByKey) addLabels();
@@ -877,7 +845,7 @@ function setLang(l){try{localStorage.setItem('partklo-lang',l);}catch(e){} apply
 function updateServiceTexts(){
  var intl=state.service==='international';
  $('#s1hint').textContent=intl?t('s1_hint_int'):t('s1_hint_dom');
- $('#country-label').textContent=intl?t('country_int'):t('country_dom');
+ $('#country-field').hidden=!intl; if(!intl) $('#country').value='';
 }
 function onServiceChange(){
  var v=($('input[name=service_type]:checked')||{}).value||'';
@@ -938,7 +906,7 @@ function compose(){
  L.push('Email: '+$('#email').value.trim());
  L.push('Phone / WhatsApp: '+$('#phone').value.trim());
  L.push('Service type: '+(state.service==='international'?'International freight':'Domestic courier'));
- L.push('Map country: '+cname+' ('+state.country+')');
+ if(state.service==='international') L.push('Destination countries / regions served: '+($('#country').value.trim()||'-'));
  L.push('Form language: '+(lang==='ar'?'Arabic':'English'));
  L.push('');
  var cov=[];
@@ -1014,25 +982,20 @@ $('#copy').addEventListener('click',function(){
 $('#b-en').addEventListener('click',function(){setLang('en');});
 $('#b-ar').addEventListener('click',function(){setLang('ar');});
 $$('input[name=service_type]').forEach(function(r){r.addEventListener('change',onServiceChange);});
-$('#country').addEventListener('change',function(){loadCountry(this.value);});
 $('#map-src').addEventListener('change',function(){setMapSrc(this.value);});
-$('#map-country').addEventListener('change',function(){loadCountry(this.value);});
 $('#add-custom').addEventListener('click',function(){var i=$('#custom-area'); addCustom(i.value); i.value=''; i.focus();});
 $('#custom-area').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault(); addCustom(this.value); this.value='';}});
 $('#add-row').addEventListener('click',function(){addRow({}); renderRows(); var last=state.rows[state.rows.length-1]; var s=$('#area-'+last.id); if(s)s.focus();});
 
 /* ---------- init ---------- */
 var params=new URLSearchParams(location.search);
-var pc=(params.get('country')||'').toUpperCase();
-if(pc.length===3){COUNTRIES.forEach(function(c){if(c[1]===pc)pc=c[0];});}
-if(pc&&iso3(pc)) state.country=pc;
 var ps=(params.get('service')||'').toLowerCase();
 if(ps==='international'||ps==='domestic'){var rr=$('input[name=service_type][value='+ps+']'); if(rr){rr.checked=true; state.service=ps;}}
 initMap();
 var initLang=params.get('lang');
 if(!initLang){try{initLang=localStorage.getItem('partklo-lang');}catch(e){}}
 applyLang(initLang==='ar'?'ar':'en');
-loadCountry(state.country);
+loadCountry();
 var pr=(params.get('ref')||'').toLowerCase(); if(pr&&refById(pr)) setMapSrc(pr);
 window.PARTKLO_RATES={state:state,compose:compose};
 })();
